@@ -100,18 +100,18 @@ Vue.component('card', {
                 <span v-if="cardinfo.edited">Отредактировано {{ cardinfo.edited.getDate() + '-' + (cardinfo.edited.getMonth()+1) + '-' + cardinfo.edited.getFullYear() + ' at ' +  cardinfo.edited.getHours() + ':' + cardinfo.edited.getMinutes()}}</span>
             </div>
             <div>
-            <form @submit.prevent="onDeleteSubmit">
+            <form v-if="currentColumn==1" @submit.prevent="onDeleteSubmit">
                 <input type="submit" value='Удалить'>
             </form>
-            <form v-show="!editing" @submit.prevent="onEdit">
+            <form v-if="!editing && currentColumn!=4" @submit.prevent="onEdit">
                 <input type="submit" value='Редактировать'>
             </form>
             </div>
             <div>
-            <form @submit.prevent="onMoveSubmit">
+            <form v-if="currentColumn!=4" @submit.prevent="onMoveSubmit">
                 <input type="submit" value='Переместить в следующий столбец'>
             </form>
-            <form v-if="currentColumn==4" @submit.prevent="onReturnSubmit">
+            <form v-if="currentColumn==3" @submit.prevent="onReturnSubmit">
                 <input type="submit" value='Вернуть'>
             </form>
             </div>
@@ -175,9 +175,6 @@ Vue.component('cardcolumn', {
        }
     },
     methods: {
-        findCardIndexInFirstColumn(cardInfo) {
-            return this.cards.findIndex(card => card.id === cardInfo.id)
-        },
         findCardIndexInThatColumn(cardInfo) {
             return this.cards.findIndex(card => card.id === cardInfo.id)
         },
@@ -217,6 +214,12 @@ Vue.component('cardcolumn', {
             if(removeIndex != -1)
             this.cards.splice(removeIndex, 1);
             })
+        eventTire.$on('edit-card', cardinfo => {
+            let removeIndex;
+            editIndex = this.findCardIndexInThatColumn(cardinfo);
+            if(editIndex != -1)
+            this.cards[editIndex] = cardinfo;
+            })
     },
     watch: {
         cards: {
@@ -243,7 +246,6 @@ Vue.component('cardcolumn', {
                 if (card.deadline) {
                     card.deadline = new Date(card.deadline);
                 }
-                console.log(card.edited)
                 if (card.edited) {
                     card.edited = new Date(card.edited);
                 }
@@ -252,8 +254,6 @@ Vue.component('cardcolumn', {
         }
         this.cards = parsed.cards;
         }
-
-        
 
         const dataToSave = {
                     cards: this.cards,
