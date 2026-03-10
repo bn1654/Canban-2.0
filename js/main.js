@@ -13,13 +13,13 @@ Vue.component('cardform', {
     </p>
     <p class="todo-input">
     <label for="name">Описание задачи</label>
-    <input name="desc" type="textarea" v-model="description">
+    <textarea name="desc" v-model="description"></textarea>
     </p>
     <p class="deadline-input">
     <label for="name">Дедлайн задачи</label>
     <input name="desc" type="date" v-model="deadline">
     </p>
-    <input type="submit" value="Добавить карточку"  :disabled="!can_add">
+    <input type="submit" value="Добавить карточку">
     </p>
     </form>
     `,
@@ -28,14 +28,12 @@ Vue.component('cardform', {
         description: null,
         deadline: null,
         errors: [],
-        can_add: true
     }
     },
     methods: {
         onSubmit(){
             this.errors = [];
-            if(this.name){
-            
+            if(this.name && this.description && this.deadline){
             let cardInfo = {
                 id: Date.now() + Math.random(),
                 name: this.name,
@@ -46,14 +44,14 @@ Vue.component('cardform', {
             };
             eventTire.$emit('card-submit', cardInfo);
             this.name = null;
+            this.description = null;
+            this.deadline = null;
         } else {
             if(!this.name) this.errors.push("Укажите заголовок.");
+            if(!this.description) this.errors.push("Укажите описание задачи.");
+            if(!this.deadline) this.errors.push("Укажите дату дедлайна.");
         }
         },
-    },
-    mounted(){
-        eventTire.$on('second-full', () => {this.can_add = false});
-        eventTire.$on('second-not-full', () => {this.can_add = true})
     }
 }
 )
@@ -75,14 +73,6 @@ Vue.component('card', {
             type: Number,
             required: true
         },
-        disabledCol: {
-            type: Boolean,
-            required: false
-        },
-        completetime: {
-            type: Date,
-            required: false
-        }
     },
     template:  `
     <div class="card">
@@ -99,7 +89,7 @@ Vue.component('card', {
                 <span class="card-name"><input name="name" type="text" v-model="cardinfo.name"></span>
             </div>
             <div>
-                <p><input name="description" type="textarea" v-model="cardinfo.desc"></p>
+                <p><textarea name="description" v-model="cardinfo.desc"></textarea></p>
             </div>
             <input type="submit" value='Подтвердить'>
         </form>
@@ -115,6 +105,14 @@ Vue.component('card', {
             </form>
             <form v-show="!editing" @submit.prevent="onEdit">
                 <input type="submit" value='Редактировать'>
+            </form>
+            </div>
+            <div>
+            <form @submit.prevent="onMoveSubmit">
+                <input type="submit" value='Переместить в следующий столбец'>
+            </form>
+            <form v-if="currentColumn==4" @submit.prevent="onReturnSubmit">
+                <input type="submit" value='Вернуть'>
             </form>
             </div>
         </div>
@@ -140,38 +138,12 @@ Vue.component('card', {
     onEdit(){
         this.editing = true;
     },
+    onMoveSubmit(){
+        movinCard = {cardInfo: this.cardinfo, target: +this.currentColumn + 1}
+        eventTire.$emit('move-in-next', movinCard)
+    }
 },
     
-    mounted(){
-        this.halfHandler = (data) => {
-            if (data.cardId === this.cardinfo.id && this.currentColumn == 1) {
-                let movinCard = {
-                    cardInfo: this.cardinfo,
-                    completedTasks: data.completedTasks
-                }
-                eventTire.$emit('move-card-in-second', movinCard);
-            }
-        };
-        
-        this.allHandler = (data) => {
-            if (data.cardId === this.cardinfo.id && this.currentColumn == 2) {
-                let movinCard = {
-                    cardInfo: this.cardinfo,
-                    completedTasks: data.completedTasks,
-                    completeTime: new Date()
-                }
-                eventTire.$emit('move-card-in-third', movinCard);
-            }
-        };
-        
-        eventTire.$on('half-tasks-completed', this.halfHandler);
-        eventTire.$on('all-tasks-completed', this.allHandler);
-    },
-    
-    beforeDestroy() {
-        eventTire.$off('half-tasks-completed', this.halfHandler);
-        eventTire.$off('all-tasks-completed', this.allHandler);
-    }
 });
 
 Vue.component('cardcolumn', {
@@ -186,25 +158,11 @@ Vue.component('cardcolumn', {
     <h1>Карточек: {{cards.length}} </h1>
     <div class="cards">
     <div v-for="card of cards">
-     <card  v-if="columnid == 1"
-            :key="'col1-' + card.id"
+     <card
+            :key="'col' + columnid + '-' + card.id"
             :cardinfo="card"
-            :currentColumn="1"
+            :currentColumn="columnid"
             :disabledCol='disabled'
-        ></card>
-        
-        <card  v-else-if="columnid == 2"
-            :key="'col' + columnid + '-' + card.cardInfo.id"
-            :cardinfo="card.cardInfo"
-            :completed="card.completedTasks"
-            :currentColumn="columnid"
-        ></card>
-        <card  v-else-if="columnid == 3"
-            :key="'col' + columnid + '-' + card.cardInfo.id"
-            :cardinfo="card.cardInfo"
-            :completed="card.completedTasks"
-            :currentColumn="columnid"
-            :completetime="card.completeTime"
         ></card>
     </div>
     </div>
@@ -221,7 +179,7 @@ Vue.component('cardcolumn', {
             return this.cards.findIndex(card => card.id === cardInfo.id)
         },
         findCardIndexInThatColumn(cardInfo) {
-            return this.cards.findIndex(card => card.cardInfo.id === cardInfo.id)
+            return this.cards.findIndex(card => card.id === cardInfo.id)
         },
         saveData(){
             const key = 'cardsInColumn' + this.columnid;
@@ -238,68 +196,26 @@ Vue.component('cardcolumn', {
             this.cards.push(cardInfo);
 
         }),
-        eventTire.$on('move-card-in-second', movinCard => {
-            if(this.columnid == 1)
-            {
-                const removeIndex = this.findCardIndexInFirstColumn(movinCard.cardInfo);
-                    this.cards.splice(removeIndex, 1);
-                    
-            }
-
-            
-
-            if(this.cards.length < 5 && this.columnid == 2)
-            {  const exists = this.cards.some(item => item.cardInfo.id === movinCard.cardInfo.id);
-                if (!exists)
-                this.cards.push({cardInfo: movinCard.cardInfo, completedTasks: movinCard.completedTasks});
-            };
-
-            if(this.cards.length >= 5 && this.columnid == 2){
-                eventTire.$emit('second-full')
-            }
-        });
-        eventTire.$on('move-card-in-third', movinCard => {
-            
-            if(this.columnid == 2)
+        eventTire.$on('move-in-next', movinCard => {
+            console.log(movinCard.target - 1)
+            if(this.columnid == movinCard.target - 1)
             {
                 const removeIndex = this.findCardIndexInThatColumn(movinCard.cardInfo);
-                this.cards.splice(removeIndex, 1);
-                eventTire.$emit('second-not-full');
+                this.cards.splice(removeIndex, 1); 
             }
-
-            
-
-           if(this.columnid == 3){  
-        const exists = this.cards.some(item => item.cardInfo.id === movinCard.cardInfo.id);
-        
-
-        if (!exists) {
-            this.cards.push({cardInfo: movinCard.cardInfo, completedTasks: movinCard.completedTasks, completeTime: movinCard.completeTime});
-            
-        } else {
-            console.log('Дублирование предотвращено');
-        }}
-        });
-        eventTire.$on('second-full', () => {
-            if(this.columnid == 1){
-                this.disabled = true
+            if(this.columnid == movinCard.target)
+            {  const exists = this.cards.some(item => item.id === movinCard.cardInfo.id);
+                if (!exists){
+                this.cards.push(movinCard.cardInfo);
+                return;
+                }
             };
-        });
-        eventTire.$on('second-not-full', () => {
-            if(this.columnid == 1){
-                this.disabled = false
-            };
-        });
+    })
         eventTire.$on('delete-card', cardinfo => {
             let removeIndex;
-            if(this.columnid == 1)
-            removeIndex = this.findCardIndexInFirstColumn(cardinfo);
-            else
             removeIndex = this.findCardIndexInThatColumn(cardinfo);
             if(removeIndex != -1)
             this.cards.splice(removeIndex, 1);
-            if(this.columnid == 2)
-            eventTire.$emit('second-not-full');
             })
     },
     watch: {
@@ -343,8 +259,7 @@ Vue.component('cardcolumn', {
                     cards: this.cards,
                     columnid: this.columnid
                 };
-        sessionStorage.setItem('cardsInColumn', JSON.stringify(dataToSave));
-        
+        sessionStorage.setItem(key, JSON.stringify(dataToSave));
     }
 })
 
