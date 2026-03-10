@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+            content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script defer src="js/vue.js"></script>
+    <script defer src="js/main.js"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <title>Canban</title>
+</head>
+<body>
+    <div class="canban">
+        <cardform></cardform>
+        <div class="columns">
+            <div class="column">
+            <h1>Запланированные задачи</h1>
+            <cardcolumn columnid="1"></cardcolumn>
+            </div>
+            <div class="column">
+            <h1>Задачи в работе</h1>
+            
+            <cardcolumn columnid="2"></cardcolumn>
+            </div>
+            <div class="column">
+            <h1>Тестирование</h1>
+            <cardcolumn columnid="3"></cardcolumn>
+            </div>
+            <div class="column">
+            <h1>Выполненые задачи</h1>
+            <cardcolumn columnid="4"></cardcolumn>
+            </div>
+        </div>
+    </div>
+        
+    </div>
+</body>
+</html>
