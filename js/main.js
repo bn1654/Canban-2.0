@@ -72,7 +72,7 @@ Vue.component('card', {
         currentColumn: {
             type: Number,
             required: true
-        },
+        }
     },
     template:  `
     <div class="card">
@@ -93,11 +93,23 @@ Vue.component('card', {
             </div>
             <input type="submit" value='Подтвердить'>
         </form>
+        <p v-if="errors.length">
+            <li v-for="error in errors">{{ error }}</li>
+        </p>
         <div class="card-list">
             <div>
                 Добавлено {{ cardinfo.added_date.getDate() + '-' + (cardinfo.added_date.getMonth()+1) + '-' + cardinfo.added_date.getFullYear() + ' at ' +  cardinfo.added_date.getHours() + ':' + cardinfo.added_date.getMinutes()}}
                 Дедлайн {{ deadline.getDate() + '-' + (deadline.getMonth()+1) + '-' + deadline.getFullYear() }}
                 <span v-if="cardinfo.edited">Отредактировано {{ cardinfo.edited.getDate() + '-' + (cardinfo.edited.getMonth()+1) + '-' + cardinfo.edited.getFullYear() + ' at ' +  cardinfo.edited.getHours() + ':' + cardinfo.edited.getMinutes()}}</span>
+
+
+                <span v-if="completeDate >= deadline">Просрочено</span>
+                <span v-else>Выполнено в срок</span>
+
+
+            </div>
+            <div v-if="cardinfo.reason">
+            <p> Причина возврата: {{ cardinfo.reason }} </p>
             </div>
             <div>
             <form v-if="currentColumn==1" @submit.prevent="onDeleteSubmit">
@@ -112,7 +124,15 @@ Vue.component('card', {
                 <input type="submit" value='Переместить в следующий столбец'>
             </form>
             <form v-if="currentColumn==3" @submit.prevent="onReturnSubmit">
-                <input type="submit" value='Вернуть'>
+            <div v-if="!return_">
+                <button type="button" @click="onReturn">Вернуть</button>
+            </div>
+            <div v-else>
+                <label>Причина</label>
+                <input type="text" v-model="return_reason">
+                <button type="button" @click="onReturn">Отмена</button>
+                <input type="submit" value="Подтвердить">
+            </div>
             </form>
             </div>
         </div>
@@ -121,7 +141,11 @@ Vue.component('card', {
     data(){
         return {
             deadline: new Date(this.cardinfo.deadline),
-            editing: false
+            completeDate: new Date(this.cardinfo.completeDate),
+            editing: false,
+            return_: false,
+            return_reason: null,
+            errors: []
         }
     },
     methods:{
@@ -141,6 +165,23 @@ Vue.component('card', {
     onMoveSubmit(){
         movinCard = {cardInfo: this.cardinfo, target: +this.currentColumn + 1}
         eventTire.$emit('move-in-next', movinCard)
+    },
+    onReturn(){
+        if(this.return_){
+            this.return_ = false
+        }else{this.return_ = true}
+    },
+    onReturnSubmit (){
+        this.errors = []
+        if(this.return_reason){
+        this.cardinfo["reason"] = this.return_reason
+        console.log(this.cardinfo.reason)
+        movinCard = {cardInfo: this.cardinfo, target: +this.currentColumn - 1}
+        eventTire.$emit('move-in-previous', movinCard)
+        this.return_reason = null
+        }else{
+            this.errors.push("Укажите причину возврата")
+        }
     }
 },
     
@@ -194,8 +235,24 @@ Vue.component('cardcolumn', {
 
         }),
         eventTire.$on('move-in-next', movinCard => {
-            console.log(movinCard.target - 1)
             if(this.columnid == movinCard.target - 1)
+            {
+                const removeIndex = this.findCardIndexInThatColumn(movinCard.cardInfo);
+                this.cards.splice(removeIndex, 1); 
+            }
+            if(this.columnid == movinCard.target)
+            {  const exists = this.cards.some(item => item.id === movinCard.cardInfo.id);
+                if (!exists){
+                if(this.columnid == 4){
+                    movinCard.cardInfo["completeDate"] = new Date()
+                }
+                this.cards.push(movinCard.cardInfo);
+                return;
+                }
+            };
+    })
+        eventTire.$on('move-in-previous', movinCard => {
+            if(this.columnid == movinCard.target + 1)
             {
                 const removeIndex = this.findCardIndexInThatColumn(movinCard.cardInfo);
                 this.cards.splice(removeIndex, 1); 
