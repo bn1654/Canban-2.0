@@ -78,10 +78,15 @@ Vue.component('card', {
     <div class="card">
         <div v-if="!editing">
             <div class="card-info">
-                <span class="card-name">{{ cardinfo.name }}</span>
+                <div class="card-name">
+                <div>{{ cardinfo.name }}</div>
+                <form v-if="currentColumn==1" @submit.prevent="onDeleteSubmit">
+                <input type="submit" value='X'>
+                </form>
+                </div>
             </div>
             <div>
-                <p>{{cardinfo.desc}}</p>
+                <p style="padding: 5px">{{cardinfo.desc}}</p>
             </div>
         </div>
         <form v-else @submit.prevent="onEditSubmit">
@@ -97,29 +102,22 @@ Vue.component('card', {
             <li v-for="error in errors">{{ error }}</li>
         </p>
         <div class="card-list">
-            <div>
+            <div class="dateinfo">
                 Добавлено {{ cardinfo.added_date.getDate() + '-' + (cardinfo.added_date.getMonth()+1) + '-' + cardinfo.added_date.getFullYear() + ' at ' +  cardinfo.added_date.getHours() + ':' + cardinfo.added_date.getMinutes()}}
                 Дедлайн {{ deadline.getDate() + '-' + (deadline.getMonth()+1) + '-' + deadline.getFullYear() }}
                 <span v-if="cardinfo.edited">Отредактировано {{ cardinfo.edited.getDate() + '-' + (cardinfo.edited.getMonth()+1) + '-' + cardinfo.edited.getFullYear() + ' at ' +  cardinfo.edited.getHours() + ':' + cardinfo.edited.getMinutes()}}</span>
-
-
-                <span v-if="completeDate >= deadline">Просрочено</span>
-                <span v-else>Выполнено в срок</span>
-
-
+                <span style="color: red" v-if="completeDate && completeDate >= deadline">Просрочено</span>
+                <span style="color: green" v-else-if="completeDate && completeDate < deadline">Выполнено в срок</span>
             </div>
             <div v-if="cardinfo.reason">
             <p> Причина возврата: {{ cardinfo.reason }} </p>
             </div>
             <div>
-            <form v-if="currentColumn==1" @submit.prevent="onDeleteSubmit">
-                <input type="submit" value='Удалить'>
-            </form>
             <form v-if="!editing && currentColumn!=4" @submit.prevent="onEdit">
                 <input type="submit" value='Редактировать'>
             </form>
             </div>
-            <div>
+            <div style="display: flex; flex-direction: column; align-items: center">
             <form v-if="currentColumn!=4" @submit.prevent="onMoveSubmit">
                 <input type="submit" value='Переместить в следующий столбец'>
             </form>

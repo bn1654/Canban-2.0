@@ -1,17 +1,17 @@
 body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    padding: 2%;
+    padding: 0.5%;
     background-color: bisque;
 }
 
 .canban {
     display: flex;
-    gap: 10%;
+    gap: 1%;
 }
 
 .columns {
     display: flex;
-    gap: 10%;
+    gap: 1%;
     width: 75%;
 }
 
@@ -45,10 +45,27 @@ body {
     align-self: flex-start;
 }
 
+.card-name {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.card-name input[type="submit"] {
+    border-radius: 10px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(255, 75, 75);
+    padding: 0.5em 1em;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+}
+
 .card-list {
     display: flex;
     flex-direction: column;
     align-items: center;
+    
     padding: 10px;
 }
 
@@ -93,16 +110,46 @@ body {
     background-color: cadetblue;
 }
 
-.card-list input[type="submit"] {
+.card input[type="text"]{
+    border-radius: 25px;
+    background-color: antiquewhite;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    text-align: center;
+}
+
+
+
+textarea{
+    padding: 10px;
+    max-width: 100%;
+    resize: none;
+    border-radius: 25px;
+    background-color: whitesmoke;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    text-align: center;
+}
+
+.card input[type="submit"], .card-list button {
     border-radius: 10px;
-    color: rgb(255, 255, 255);
-    background-color: rgb(255, 75, 75);
+    background-color: cyan;
     padding: 0.5em 1em;
     text-align: center;
     border: none;
     cursor: pointer;
+    margin-top: 4%;
 }
 
-.card-list input[type="submit"]:hover {
-    background-color: rgb(144, 5, 5);
+
+.card input[type="submit"]:hover, .card-list button:hover {
+    background-color: cadetblue;
+}
+
+.dateinfo {
+    background-color: rgba(153, 237, 250, 0.411);
+    border: 2px, solid;
+    border-color: rgba(7, 89, 190, 0.775);
+    padding: 2px;
+    border-radius: 15px;
 }
