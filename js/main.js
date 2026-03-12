@@ -81,7 +81,7 @@ Vue.component('card', {
                 <div class="card-name">
                 <div>{{ cardinfo.name }}</div>
                 <form v-if="currentColumn==1" @submit.prevent="onDeleteSubmit">
-                <input type="submit" value='X'>
+                <input class="x" type="submit" value='X'>
                 </form>
                 </div>
             </div>
@@ -316,10 +316,51 @@ Vue.component('cardcolumn', {
                 };
         sessionStorage.setItem(key, JSON.stringify(dataToSave));
     }
+});
+
+Vue.component("tabs", {
+    template: `
+        <div style="display:flex; flex-direction:column; align-items: center">
+            <div class="tabs">
+            <span @click="tab='columns'">Карты</span> <span @click="tab='form'">Добавить карту</span>
+            </div>
+        
+
+            <div v-show="tab=='columns'" class="columns">
+                <div class="column">
+                    <h1>Запланированные задачи</h1>
+                    <cardcolumn columnid="1"></cardcolumn>
+                </div>
+                <div class="column">
+                    <h1>Задачи в работе</h1>
+                    <cardcolumn columnid="2"></cardcolumn>
+                </div>
+                <div class="column">
+                    <h1>Тестирование</h1>
+                    <cardcolumn columnid="3"></cardcolumn>
+                </div>
+                <div class="column">
+                    <h1>Выполненые задачи</h1>
+                    <cardcolumn columnid="4"></cardcolumn>
+                </div>
+            </div>
+
+            <div v-show="tab=='form'">
+                <cardform ></cardform>
+            </div>
+
+        </div>
+        `,
+        data (){
+            return {
+                tab: "columns"
+            }
+        }
 })
 
-let eventTire = new Vue()
+
+let eventTire = new Vue();
 
 let canban = new Vue({
     el: ".canban"
-})
+});

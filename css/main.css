@@ -51,15 +51,7 @@ body {
     justify-content: space-between;
 }
 
-.card-name input[type="submit"] {
-    border-radius: 10px;
-    color: rgb(255, 255, 255);
-    background-color: rgb(255, 75, 75);
-    padding: 0.5em 1em;
-    text-align: center;
-    border: none;
-    cursor: pointer;
-}
+
 
 .card-list {
     display: flex;
@@ -146,10 +138,37 @@ textarea{
     background-color: cadetblue;
 }
 
+.card-name input[type="submit"] {
+    border-radius: 10px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(255, 75, 75);
+    padding: 0.5em 1em;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+}
+
 .dateinfo {
     background-color: rgba(153, 237, 250, 0.411);
     border: 2px, solid;
     border-color: rgba(7, 89, 190, 0.775);
     padding: 2px;
     border-radius: 15px;
+}
+
+.tabs {
+    display: flex;
+    margin-bottom: 20px;
+    gap: 20px;
+}
+
+.tabs span {
+    text-decoration: underline;
+    color: rgb(0, 37, 37);
+    font-size: 25px;
+}
+
+.tabs span:hover {
+    color: rgb(2, 136, 136);
+    cursor: crosshair;
 }
